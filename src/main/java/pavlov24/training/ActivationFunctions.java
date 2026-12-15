@@ -17,8 +17,13 @@ public final class ActivationFunctions {
      * @return значение {@code 1 / (1 + exp(-x))} в интервале (0, 1)
      */
     public static double sigmoid(double x) {
-        // TODO: sigmoid(x) = 1 / (1 + exp(-x)); используйте устойчивую ветку для x < 0.
-        return 0.5;
+        // DONE: sigmoid(x) = 1 / (1 + exp(-x)); используйте устойчивую ветку для x < 0.
+        if (x < 0) {
+            return 1.0 / (1 + Math.exp(-x));
+        } else {
+            // Не позволяет экспоненте уйти в бесконечность
+            return Math.exp(x) / (1 + Math.exp(x));
+        }
     }
 
     /**

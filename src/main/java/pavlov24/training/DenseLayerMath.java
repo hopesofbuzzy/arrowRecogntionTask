@@ -1,5 +1,7 @@
 package pavlov24.training;
 
+import java.util.Arrays;
+
 /**
  * Базовые вычисления полносвязного слоя без хранения его параметров.
  * Во всех матрицах весов первая размерность соответствует входам,
@@ -19,7 +21,14 @@ public final class DenseLayerMath {
      */
     public static double[] affine(double[] input, double[][] weights, double[] bias) {
         double[] output = new double[bias.length];
-        // TODO: для каждого нейрона верните bias + сумму input[i] * weights[i][neuron].
+        Arrays.fill(output, 0);
+        // DONE: для каждого нейрона верните bias + сумму input[i] * weights[i][neuron].
+        for (int neuron = 0; neuron < output.length; neuron++) {
+            for (int i = 0; i < input.length; i++) {
+                output[neuron] += input[i] * weights[i][neuron];
+            }
+            output[neuron] += bias[neuron];
+        }
         return output;
     }
 

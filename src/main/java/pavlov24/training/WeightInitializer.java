@@ -21,7 +21,7 @@ public final class WeightInitializer {
      * @param random генератор нормальных случайных чисел
      */
     public static void fillGaussian(double[][] weights, int fanIn, int fanOut, Random random) {
-        // TODO: scale = sqrt(2 / (fanIn + fanOut)); заполните матрицу
+        // DONE: scale = sqrt(2 / (fanIn + fanOut)); заполните матрицу
         // через random.nextGaussian() * scale.
         // random уже фикисрован извне
         double scale = Math.sqrt(2.0 / (fanIn + fanOut));
