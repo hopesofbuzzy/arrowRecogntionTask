@@ -20,8 +20,8 @@ public final class CategoricalCrossEntropy {
      * @return значение cross-entropy; чем выше вероятность правильного класса, тем меньше loss
      */
     public static double loss(double[] probabilities, int correctClass) {
-        // TODO: верните -log вероятности правильного класса, используя MIN_PROBABILITY.
-        return Double.NaN;
+        // DONE: верните -log вероятности правильного класса, используя MIN_PROBABILITY.
+        return -Math.log(probabilities[correctClass]);
     }
 
     /**
