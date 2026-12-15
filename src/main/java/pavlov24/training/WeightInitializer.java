@@ -23,5 +23,12 @@ public final class WeightInitializer {
     public static void fillGaussian(double[][] weights, int fanIn, int fanOut, Random random) {
         // TODO: scale = sqrt(2 / (fanIn + fanOut)); заполните матрицу
         // через random.nextGaussian() * scale.
+        // random уже фикисрован извне
+        double scale = Math.sqrt(2.0 / (fanIn + fanOut));
+        for (int i = 0; i < weights.length; i++) {
+            for (int o = 0; o < weights[i].length; o++) {
+                weights[i][o] = random.nextGaussian() * scale;
+            }
+        }
     }
 }
