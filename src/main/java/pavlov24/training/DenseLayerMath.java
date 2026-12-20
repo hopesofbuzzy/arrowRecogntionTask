@@ -41,7 +41,12 @@ public final class DenseLayerMath {
      * @param delta производные loss по предактивациям нейронов-получателей
      */
     public static void accumulateWeightGradient(double[][] gradient, double[] input, double[] delta) {
-        // TODO: накопите outer product: gradient[i][neuron] += input[i] * delta[neuron].
+        // DONE: накопите outer product: gradient[i][neuron] += input[i] * delta[neuron].
+        for (int i = 0; i < input.length; i++) {
+            for (int neuron = 0; neuron < delta.length; neuron++) {
+                gradient[i][neuron] += input[i] * delta[neuron];
+            }
+        }
     }
 
     /**
@@ -55,7 +60,12 @@ public final class DenseLayerMath {
      */
     public static double[] propagateDelta(double[] delta, double[][] weights) {
         double[] propagated = new double[weights.length];
-        // TODO: propagated[i] = sum_neuron(delta[neuron] * weights[i][neuron]).
+        // DONE: propagated[i] = sum_neuron(delta[neuron] * weights[i][neuron]).
+        for (int i = 0; i < weights.length; i++) {
+            for (int neuron = 0; neuron < delta.length; neuron++) {
+                propagated[i] += delta[neuron] * weights[i][neuron];
+            }
+        }
         return propagated;
     }
 }

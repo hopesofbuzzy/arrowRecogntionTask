@@ -1,7 +1,9 @@
 package pavlov24.training;
 
+import pavlov24.data.ArrowDirection;
 import pavlov24.data.ArrowSample;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -78,13 +80,63 @@ public final class DenseNeuralNetwork {
         if (!(learningRate > 0.0) || !Double.isFinite(learningRate)) {
             throw new IllegalArgumentException("learningRate должен быть положительным конечным числом");
         }
-
         // TODO: реализуйте шаги алгоритма из TRAINING_ALGORITHMS.md:
-        // создать нулевые градиенты; пройти примеры; вычислить forward и loss;
+
+        // 1.
+        // создать нулевые градиенты;
+        double[][] gradientInputWeights = new double[inputSize][hiddenSize];
+        for (double[] row : gradientInputWeights) Arrays.fill(row, 0);
+        double[] gradientHiddenBias = new double[hiddenSize];
+        Arrays.fill(gradientHiddenBias, 0);
+        double[][] gradientOutputWeights = new double[hiddenSize][outputSize];
+        for (double[] row : gradientOutputWeights) Arrays.fill(row, 0);
+        double[] gradientOutputBias = new double[outputSize];
+        Arrays.fill(gradientOutputBias, 0);
+
+        // пройти примеры; вычислить forward, сохранить A и P
+        double[][] hidden = new double[batch.size()][];
+        double[][] output = new double[batch.size()][];
+        // истинный класс
+        ArrowDirection[] c = new ArrowDirection[batch.size()];
+        // и loss;
+        double loss = 0;
+        for (int ex = 0; ex < batch.size(); ex++) {
+            ArrowSample sample = batch.get(ex);
+            c[ex] = sample.direction();
+            hidden[ex] = activateHidden(sample.pixels());
+            output[ex] = outputProbabilities(hidden[ex]);
+            // loss += -log(max(p(c), 10^-10)), где p(c) вероятность истинного класса
+            loss += -Math.log(Math.max(output[ex][c[ex].ordinal()], Math.pow(10, -10)));
+        }
+
+        // 2.
         // получить delta выходов; накопить градиенты выходного слоя;
-        // распространить delta в скрытый слой и накопить его градиенты;
+        double[][] delta = new double[batch.size()][];
+        for (int ex = 0; ex < batch.size(); ex++) {
+            delta[ex] = CategoricalCrossEntropy.logitsGradient(output[ex], c[ex].ordinal(), batch.size());
+            for (int cls = 0; cls < outputSize; cls++) {
+                // Накапливаем градиент bias выходного слоя
+                gradientOutputBias[cls] += delta[ex][cls];
+            }
+            // Накапливаем градиент веса выходного на примере
+            DenseLayerMath.accumulateWeightGradient(gradientOutputWeights, hidden[ex] ,delta[ex]);
+
+
+            // 3.
+            // распространить delta в скрытый слой и накопить его градиенты;
+            double[] propagated = DenseLayerMath.propagateDelta(delta[ex], outputWeights);
+            double[] input = batch.get(ex).pixels();
+            DenseLayerMath.accumulateWeightGradient(gradientInputWeights, input, propagated);
+            for (int cls = 0; cls < outputSize; cls++) {
+                // Накапливаем градиент bias скрытого слоя
+                gradientHiddenBias[cls] += propagated[cls];
+            }
+        }
+
+        // 4.
         // один раз применить applyUpdate после всего batch.
-        return Double.NaN;
+        applyUpdate(gradientInputWeights, gradientHiddenBias, gradientOutputWeights, gradientOutputBias, learningRate);
+        return loss;
     }
 
     /**

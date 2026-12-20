@@ -3,10 +3,7 @@ package pavlov24.training;
 import pavlov24.data.ArrowDataset;
 import pavlov24.data.ArrowSample;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 /**
  * Управляет внешним циклом обучения: перемешивает примеры и передаёт сети mini-batch-и.
@@ -41,9 +38,18 @@ public final class EpochTrainer {
      */
     public synchronized double trainEpoch(ArrowDataset dataset, int batchSize, double learningRate) {
         if (batchSize < 1) throw new IllegalArgumentException("batchSize должен быть >= 1");
-        // TODO: сделайте копию dataset.samples(), перемешайте её shuffleRandom;
+        // DONE: сделайте копию dataset.samples(), перемешайте её shuffleRandom;
+        ArrayList<ArrowSample> samples = new ArrayList<>(dataset.samples());
+        Collections.shuffle(samples, shuffleRandom);
         // обходите копию mini-batch-ами и вызовите network.trainBatch для каждого;
-        // усредните потери с весом batch.size(), чтобы корректно обработать последний batch.
-        return Double.NaN;
+        double loss = 0;
+        int start = 0;
+        while (start < dataset.size()) {
+            int end = Math.min(start + batchSize, dataset.size());
+            loss += network.trainBatch(samples.subList(start, end), learningRate) * (end - start);
+            start = start + batchSize;
+        }
+        loss /= dataset.size();
+        return loss;
     }
 }

@@ -35,8 +35,17 @@ public final class CategoricalCrossEntropy {
      */
     public static double[] logitsGradient(double[] probabilities, int correctClass, int batchSize) {
         double[] gradient = new double[probabilities.length];
-        // TODO: скопируйте вероятности, вычтите 1 у правильного класса,
-        // затем разделите каждый элемент на batchSize.
+        // DONE: скопируйте вероятности, вычтите 1 у правильного класса,
+        for (int p = 0; p < probabilities.length; p++) {
+            // Для вероятности верного класса p_0 - 1[o=c]
+            gradient[p] = probabilities[p];
+            if (p == correctClass) {
+                gradient[p] -= 1;
+            }
+            // затем разделите каждый элемент на batchSize.
+            gradient[p] /= batchSize;
+        }
+
         return gradient;
     }
 }
